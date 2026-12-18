@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lift by power | تطبيق الباورليفتينغ الاحترافي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #0b0d11; color: #f3f4f6; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #13161c; }
+    ::-webkit-scrollbar-thumb { background: #2d3340; border-radius: 9999px; }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(24, 28, 36, 0.95), rgba(16, 19, 25, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+    .accent-glow { box-shadow: 0 0 20px rgba(239, 68, 68, 0.25); }
+    .tab-active { color: #ef4444; }
+    .tab-active svg { filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.6)); }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 0.4; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .online-dot { animation: pulse-ring 2s infinite; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  </style>
+</head>
+<body class="pb-28 md:pb-10">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#0b0d11]/85 border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-orange-600 flex items-center justify-center shadow-lg accent-glow">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2m14 0h2M5 7v6m14-6v6M7 5v10m10-10v10M7 10h10" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg md:text-xl font-black tracking-wide text-white leading-none" dir="ltr">LIFT <span class="text-red-500">BY POWER</span></h1>
+          <p class="text-[11px] text-gray-400 font-semibold mt-0.5">القوة • التكنيك • المنافسة</p>
+        </div>
+      </div>
+
+      <!-- Quick Metrics & Online Toggle -->
+      <div class="flex items-center gap-2 md:gap-3">
+        <div class="hidden sm:flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-xl border border-white/10 text-xs">
+          <span class="text-gray-400">وزن الجسم:</span>
+          <span id="header-bw" class="font-bold text-white">82 كغ</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-orange-500/10 border border-orange-500/20 px-2.5 py-1.5 rounded-xl text-xs">
+          <span class="text-orange-400">🔥</span>
+          <span id="header-kcal" class="font-bold text-orange-300">0</span>
+          <span class="text-[10px] text-orange-300/80 hidden sm:inline">سعرة</span>
+        </div>
+        <button onclick="toggleOnlineMode()" id="header-online-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer">
+          <span id="header-online-dot" class="w-2.5 h-2.5 rounded-full"></span>
+          <span id="header-online-text">أوفلاين</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden md:flex max-w-5xl mx-auto px-4 gap-2 pb-2">
+      <button onclick="switchTab('workout')" data-tab="workout" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-white/5 transition">🏋️‍♂️ البرنامج والحصة</button>
+      <button onclick="switchTab('technique')" data-tab="technique" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-white/5 transition">🎥 مختبر التكنيك</button>
+      <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-white/5 transition">⚖️ الأوزان والجسم</button>
+      <button onclick="switchTab('online')" data-tab="online" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-white/5 transition">🌐 المنافسة (أونلاين)</button>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- ==================== TAB 1: WORKOUT & PROGRAM ==================== -->
+    <section id="tab-workout" class="tab-section space-y-5">
+      
+      <!-- Session Summary & Fat Burn Banner -->
+      <div class="glass-card rounded-2xl p-4 md:p-5 grid grid-cols-2 md:grid-cols-4 gap-4 items-center">
+        <div>
+          <p class="text-xs text-gray-400">الحجم المرفوع بالحصة</p>
+          <p class="text-xl font-black text-white mt-0.5"><span id="session-tonnage">0</span> <span class="text-xs font-normal text-gray-400">كغ</span></p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-400">السعرات المحروقة</p>
+          <p class="text-xl font-black text-orange-400 mt-0.5"><span id="session-kcal">0</span> <span class="text-xs font-normal text-gray-400">kcal</span></p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-400">حرق الدهون التقديري</p>
+          <p class="text-xl font-black text-emerald-400 mt-0.5"><span id="session-fat">0.0</span> <span class="text-xs font-normal text-gray-400">غ دهون</span></p>
+        </div>
+        <div class="flex flex-col items-end justify-center">
+          <button onclick="resetSession()" class="text-xs bg-white/5 hover:bg-red-500/20 hover:text-red-300 border border-white/10 px-3 py-1.5 rounded-lg transition">إنهاء / تصفير الحصة</button>
+          <span class="text-[10px] text-gray-500 mt-1">يحسب بناءً على وزنك (<span id="fat-bw-ref">82</span> كغ)</span>
+        </div>
+      </div>
+
+      <!-- Rest Timer Widget -->
+      <div class="glass-card rounded-2xl p-4 border-r-4 border-r-red-500 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="relative w-16 h-16 flex items-center justify-center bg-black/40 rounded-2xl border border-white/10">
+            <span id="timer-display" class="text-xl font-black font-mono text-white">03:00</span>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm flex items-center gap-2">
+              ⏱️ مؤقت الراحة بين المجموعات
+              <span id="timer-status-badge" class="hidden text-[10px] bg-red-500/20 text-red-400 px-2 py-0.5 rounded-full animate-pulse">جاري العد</span>
+            </h3>
+            <p class="text-xs text-gray-400 mt-0.5">يُطلق تنبيهاً صوتياً عند انتهاء الراحة لاستعادة طاقة الـ ATP</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button onclick="setTimer(90)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-bold border border-white/10">1:30</button>
+          <button onclick="setTimer(120)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-bold border border-white/10">2:00</button>
+          <button onclick="setTimer(180)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-bold border border-white/10">3:00</button>
+          <button onclick="setTimer(300)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-bold border border-white/10">5:00</button>
+          <button onclick="toggleTimer()" id="timer-toggle-btn" class="px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow transition">ابدأ</button>
+          <button onclick="adjustTimer(15)" class="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-bold">+15ث</button>
+        </div>
+      </div>
+
+      <!-- Pro Program Day Selector -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-extrabold text-white">📅 البرنامج الاحترافي (SBD 4-Day Split)</h2>
+          <span class="text-xs text-gray-400">يمكنك تعديل أي وزن أو عدة مباشرة</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="day-selector">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Exercises List -->
+      <div id="workout-exercises" class="space-y-4">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TECHNIQUE LAB (SHORT VIDEOS) ==================== -->
+    <section id="tab-technique" class="tab-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-black text-white">🎥 مختبر إتقان التكنيك (SBD)</h2>
+          <p class="text-xs text-gray-400 mt-1">مقاطع حركية قصيرة توضح المسار المثالي للبار وزوايا المفاصل لترسيخ التكنيك الصحيح</p>
+        </div>
+        <div class="flex gap-2 bg-white/5 p-1 rounded-xl border border-white/10">
+          <button onclick="selectLiftTech('squat')" id="tech-btn-squat" class="tech-lift-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">السكوات</button>
+          <button onclick="selectLiftTech('bench')" id="tech-btn-bench" class="tech-lift-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">البنش بريس</button>
+          <button onclick="selectLiftTech('deadlift')" id="tech-btn-deadlift" class="tech-lift-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">الديدليفت</button>
+        </div>
+      </div>
+
+      <!-- Video Player Card -->
+      <div class="glass-card rounded-2xl overflow-hidden border border-white/10">
+        <div class="relative bg-[#07090d] flex flex-col items-center justify-center p-3">
+          <!-- Overlay Phase Indicator -->
+          <div class="w-full flex items-center justify-between px-3 py-2">
+            <span id="tech-lift-title" class="text-sm font-extrabold text-white">السكوات الخلفي (Back Squat)</span>
+            <span id="tech-phase-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-red-500/20 text-red-400 border border-red-500/30">الاستعداد والشد</span>
+          </div>
+          
+          <!-- Short Loop Canvas Player -->
+          <canvas id="tech-canvas" width="640" height="360" class="w-full max-w-2xl rounded-xl bg-[#0e121a] border border-white/5"></canvas>
+
+          <!-- Video Controls -->
+          <div class="w-full max-w-2xl mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
+            <div class="flex items-center gap-2">
+              <button onclick="toggleTechPlay()" id="tech-play-btn" class="px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <span>⏸ إيقاف مؤقت</span>
+              </button>
+              <button onclick="toggleTechSpeed()" id="tech-speed-btn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-gray-200 text-xs font-bold transition">
+                السرعة: 1.0x
+              </button>
+              <button onclick="toggleBarPath()" id="tech-path-btn" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition">
+                مسار البار: مفعّل
+              </button>
+            </div>
+            <div class="text-[11px] text-gray-400 flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span> المسار المثالي للبار
+            </div>
+          </div>
+        </div>
+
+        <!-- Cues & Mistakes -->
+        <div class="p-5 grid md:grid-cols-2 gap-5 border-t border-white/10">
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-extrabold text-emerald-400 flex items-center gap-2">✅ خطوات التكنيك الذهبية</h3>
+            <ul id="tech-cues-list" class="space-y-2 text-xs text-gray-300 leading-relaxed"></ul>
+          </div>
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-extrabold text-red-400 flex items-center gap-2">⚠️ أخطاء شائعة يجب تجنبها</h3>
+            <ul id="tech-mistakes-list" class="space-y-2 text-xs text-gray-300 leading-relaxed"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: WEIGHTS, BODY & PLATES ==================== -->
+    <section id="tab-stats" class="tab-section hidden space-y-5">
+      <div class="grid md:grid-cols-2 gap-5">
+        
+        <!-- Body Stats & 1RM Editor -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-white">⚖️ وزن الجسم وأقصى أوزان (1RM)</h2>
+            <span class="text-[11px] text-gray-400">يتم تحديث البرنامج تلقائياً</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">وزن الجسم (كغ)</label>
+              <input type="number" step="0.5" id="input-bw" onchange="updateUserStats()" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-red-500">
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">الفئة (لحساب DOTS)</label>
+              <select id="input-gender" onchange="updateUserStats()" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-red-500">
+                <option value="male">رجال</option>
+                <option value="female">سيدات</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-white/10">
+            <div class="flex items-center justify-between gap-3">
+              <label class="text-sm font-bold text-gray-200 w-32">السكوات (Squat)</label>
+              <div class="flex-1 flex items-center gap-2">
+                <input type="number" step="2.5" id="input-squat" onchange="updateUserStats()" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-red-500">
+                <span class="text-xs text-gray-400">كغ</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label class="text-sm font-bold text-gray-200 w-32">البنش بريس (Bench)</label>
+              <div class="flex-1 flex items-center gap-2">
+                <input type="number" step="2.5" id="input-bench" onchange="updateUserStats()" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-red-500">
+                <span class="text-xs text-gray-400">كغ</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label class="text-sm font-bold text-gray-200 w-32">الديدليفت (Deadlift)</label>
+              <div class="flex-1 flex items-center gap-2">
+                <input type="number" step="2.5" id="input-deadlift" onchange="updateUserStats()" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-red-500">
+                <span class="text-xs text-gray-400">كغ</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
+            <div class="bg-white/5 rounded-xl p-2.5">
+              <p class="text-[11px] text-gray-400">المجموع (Total)</p>
+              <p id="stat-total" class="text-lg font-black text-white">0 كغ</p>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2.5">
+              <p class="text-[11px] text-gray-400">نقاط DOTS</p>
+              <p id="stat-dots" class="text-lg font-black text-red-400">0</p>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2.5">
+              <p class="text-[11px] text-gray-400">نسبة القوة للوزن</p>
+              <p id="stat-ratio" class="text-lg font-black text-emerald-400">0x</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Plate Calculator & Working Percentages -->
+        <div class="space-y-5">
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <h2 class="text-lg font-extrabold text-white">💿 حاسبة أقراص البار (بار 20 كغ)</h2>
+            <div class="flex items-center gap-2">
+              <input type="number" id="plate-target" value="140" step="2.5" oninput="calculatePlates()" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-red-500" placeholder="أدخل الوزن المطلوب">
+              <span class="text-xs text-gray-400 whitespace-nowrap">كغ إجمالي</span>
+            </div>
+            <div class="bg-black/40 rounded-xl p-4 border border-white/5">
+              <p class="text-xs text-gray-400 mb-2">الأقراص المطلوبة على <strong>كل جانب</strong> من البار:</p>
+              <div id="plates-visual" class="flex flex-wrap items-center gap-2 min-h-[44px]"></div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold text-white">📊 نسب التدريب المقترحة من مستواك الحالي</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-right">
+                <thead class="text-gray-400 border-b border-white/10">
+                  <tr>
+                    <th class="pb-2">النسبة</th>
+                    <th class="pb-2">سكوات</th>
+                    <th class="pb-2">بنش بريس</th>
+                    <th class="pb-2">ديدليفت</th>
+                  </tr>
+                </thead>
+                <tbody id="percentages-table" class="divide-y divide-white/5 font-bold text-gray-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ONLINE & LEADERBOARD ==================== -->
+    <section id="tab-online" class="tab-section hidden space-y-5">
+      
+      <!-- Online Activation Card -->
+      <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border border-white/10">
+        <div class="flex items-center gap-4">
+          <div id="online-icon-box" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition">🌐</div>
+          <div>
+            <h2 class="text-lg font-extrabold text-white">وضع الأونلاين ومقارنة التطور</h2>
+            <p id="online-desc" class="text-xs text-gray-400 mt-0.5">فعّل خاصية الأونلاين لمقارنة أرقامك وتطورك مع أبطال Lift by power</p>
+          </div>
+        </div>
+        <button onclick="toggleOnlineMode()" id="online-main-toggle" class="px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-lg w-full sm:w-auto cursor-pointer"></button>
+      </div>
+
+      <!-- Offline Placeholder -->
+      <div id="online-locked-view" class="glass-card rounded-2xl p-10 text-center space-y-3">
+        <div class="text-4xl">🔒</div>
+        <h3 class="text-lg font-bold text-white">خاصية الأونلاين غير مفعّلة</h3>
+        <p class="text-xs text-gray-400 max-w-md mx-auto">أنت تتمرن الآن في الوضع المحلي (أوفلاين). قم بتفعيل الأونلاين من الزر أعلاه لعرض ترتيبك العالمي ومقارنة تطورك في الرفعات الثلاث مع اللاعبين الآخرين.</p>
+      </div>
+
+      <!-- Online Active Content -->
+      <div id="online-active-view" class="hidden space-y-5">
+        
+        <!-- Your Rank & Progress Comparison -->
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="glass-card rounded-2xl p-4 border-t-2 border-t-red-500">
+            <p class="text-xs text-gray-400">ترتيبك الحالي في المنصة</p>
+            <p class="text-3xl font-black text-white mt-1">#<span id="user-rank">1</span> <span class="text-xs font-normal text-gray-400">من 8 لاعبين</span></p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 border-t-2 border-t-emerald-500">
+            <p class="text-xs text-gray-400">معدل نقاطك (DOTS) مقارنة بالمتوسط</p>
+            <p id="dots-vs-avg" class="text-xl font-black text-emerald-400 mt-1">+0%</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 border-t-2 border-t-orange-500">
+            <p class="text-xs text-gray-400">أقوى رفعة لديك مقارنة بالمجتمع</p>
+            <p id="best-lift-comp" class="text-xl font-black text-orange-400 mt-1">الديدليفت</p>
+          </div>
+        </div>
+
+        <!-- Visual Comparison Bars vs Average Lifter -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <h3 class="text-sm font-extrabold text-white">📈 مقارنة أرقامك مع متوسط اللاعبين في نفس فئة الوزن</h3>
+          <div id="comparison-bars" class="space-y-4"></div>
+        </div>
+
+        <!-- Leaderboard Table -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-white">🏆 لائحة المتصدرين (حسب نقاط DOTS)</h3>
+            <span class="text-[11px] bg-emerald-500/15 text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-500/20">متصل بالشبكة • محدث لحظياً</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs md:text-sm text-right">
+              <thead class="text-gray-400 border-b border-white/10">
+                <tr>
+                  <th class="pb-3 pr-2">#</th>
+                  <th class="pb-3">اللاعب</th>
+                  <th class="pb-3">الوزن</th>
+                  <th class="pb-3">سكوات</th>
+                  <th class="pb-3">بنش</th>
+                  <th class="pb-3">ديدليفت</th>
+                  <th class="pb-3">المجموع</th>
+                  <th class="pb-3 pl-2">DOTS</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body" class="divide-y divide-white/5"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-[#0e1117]/95 backdrop-blur-lg border-t border-white/10 flex justify-around py-2 px-1">
+    <button onclick="switchTab('workout')" data-tab="workout" class="nav-btn-mob flex flex-col items-center gap-1 text-[11px] font-bold text-gray-400 p-1.5">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2m14 0h2M5 7v6m14-6v6M7 5v10m10-10v10M7 10h10"/></svg>
+      <span>التمرين</span>
+    </button>
+    <button onclick="switchTab('technique')" data-tab="technique" class="nav-btn-mob flex flex-col items-center gap-1 text-[11px] font-bold text-gray-400 p-1.5">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+      <span>التكنيك</span>
+    </button>
+    <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn-mob flex flex-col items-center gap-1 text-[11px] font-bold text-gray-400 p-1.5">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+      <span>الأوزان</span>
+    </button>
+    <button onclick="switchTab('online')" data-tab="online" class="nav-btn-mob flex flex-col items-center gap-1 text-[11px] font-bold text-gray-400 p-1.5">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+      <span>أونلاين</span>
+    </button>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl border border-white/20 transition-all"></div>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const DEFAULT_STATE = {
+      bodyWeight: 82,
+      gender: 'male',
+      squat1RM: 160,
+      bench1RM: 115,
+      deadlift1RM: 200,
+      onlineMode: false,
+      currentDay: 0,
+      activeTab: 'workout',
+      sessionActiveMinutes: 0,
+      loggedSets: {} // key: "day-exIdx-setIdx" -> { weight, reps, done }
+    };
+
+    let state = JSON.parse(localStorage.getItem('liftByPower_state')) || { ...DEFAULT_STATE };
+    function saveState() {
+      localStorage.setItem('liftByPower_state', JSON.stringify(state));
+    }
+
+    // ==================== PROGRAM DATA ====================
+    const PROGRAM_DAYS = [
+      {
+        title: "اليوم 1: سكوات ثقيل",
+        subtitle: "تركيز قوة السكوات + حجم بنش",
+        exercises: [
+          { name: "السكوات الخلفي (Competition Squat)", liftKey: "squat", pct: 0.825, sets: 4, reps: 4, rpe: "8", rest: 240 },
+          { name: "بنش بريس مع توقف (Pause Bench)", liftKey: "bench", pct: 0.725, sets: 4, reps: 6, rpe: "7.5", rest: 150 },
+          { name: "بوس سكوات (Paused Squat)", liftKey: "squat", pct: 0.70, sets: 3, reps: 4, rpe: "7", rest: 180 },
+          { name: "سحب أرضي بار (Barbell Row)", liftKey: null, fixedWeight: 70, sets: 3, reps: 10, rpe: "8", rest: 90 }
+        ]
+      },
+      {
+        title: "اليوم 2: بنش ثقيل",
+        subtitle: "أقصى قوة للصدر والترايسبس",
+        exercises: [
+          { name: "بنش بريس منافسة (Competition Bench)", liftKey: "bench", pct: 0.85, sets: 5, reps: 3, rpe: "8.5", rest: 180 },
+          { name: "بنش قبضة ضيقة (Close-Grip Bench)", liftKey: "bench", pct: 0.725, sets: 3, reps: 6, rpe: "8", rest: 120 },
+          { name: "ضغط كتف بالبار (Overhead Press)", liftKey: null, fixedWeight: 55, sets: 3, reps: 8, rpe: "8", rest: 120 },
+          { name: "عقلة أو سحب علوي (Lat Pulldown)", liftKey: null, fixedWeight: 65, sets: 4, reps: 10, rpe: "8", rest: 90 }
+        ]
+      },
+      {
+        title: "اليوم 3: ديدليفت ثقيل",
+        subtitle: "سحب ثقيل + سكوات حجم",
+        exercises: [
+          { name: "ديدليفت منافسة (Deadlift)", liftKey: "deadlift", pct: 0.85, sets: 4, reps: 3, rpe: "8.5", rest: 240 },
+          { name: "سكوات حجم (Volume Squat)", liftKey: "squat", pct: 0.75, sets: 4, reps: 6, rpe: "7.5", rest: 180 },
+          { name: "ديدليفت روماني (RDL)", liftKey: "deadlift", pct: 0.65, sets: 3, reps: 8, rpe: "7.5", rest: 120 },
+          { name: "تمرين معدة معلق (Hanging Leg Raise)", liftKey: null, fixedWeight: 0, sets: 3, reps: 15, rpe: "8", rest: 60 }
+        ]
+      },
+      {
+        title: "اليوم 4: سرعة وتكنيك SBD",
+        subtitle: "ترسيخ المسار الانفجاري للرفعات الثلاث",
+        exercises: [
+          { name: "سكوات انفجاري (Speed Squat)", liftKey: "squat", pct: 0.65, sets: 5, reps: 3, rpe: "6.5", rest: 120 },
+          { name: "بنش بريس انفجاري (Speed Bench)", liftKey: "bench", pct: 0.65, sets: 5, reps: 3, rpe: "6.5", rest: 90 },
+          { name: "ديدليفت حتى الركبة (Pause Deadlift)", liftKey: "deadlift", pct: 0.70, sets: 4, reps: 3, rpe: "7", rest: 150 },
+          { name: "ترايسبس ديبس / كيبل (Triceps Pushdown)", liftKey: null, fixedWeight: 35, sets: 3, reps: 12, rpe: "8", rest: 60 }
+        ]
+      }
+    ];
+
+    function roundTo2_5(val) {
+      return Math.max(20, Math.round(val / 2.5) * 2.5);
+    }
+
+    // ==================== DOTS CALCULATION ====================
+    function calculateDOTS(bw, total, gender) {
+      if (!bw || !total || bw < 40) return 0;
+      const bwClamped = Math.min(Math.max(bw, 40), 210);
+      let coeff = 0;
+      if (gender === 'male') {
+        const a = -307.75076, b = 24.0900756, c = -0.1918759221, d = 0.0007391293, e = -0.000001093;
+        const denom = a + b * bwClamped + c * Math.pow(bwClamped, 2) + d * Math.pow(bwClamped, 3) + e * Math.pow(bwClamped, 4);
+        coeff = 500 / denom;
+      } else {
+        const a = -57.96288, b = 13.6175032, c = -0.1126655495, d = 0.0005158568, e = -0.0000010706;
+        const denom = a + b * bwClamped + c * Math.pow(bwClamped, 2) + d * Math.pow(bwClamped, 3) + e * Math.pow(bwClamped, 4);
+        coeff = 500 / denom;
+      }
+      return Math.round(total * coeff);
+    }
+
+    // ==================== UI & TAB NAVIGATION ====================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-red-600/20', 'text-red-400', 'border', 'border-red-500/30');
+        } else {
+          btn.classList.remove('bg-red-600/20', 'text-red-400', 'border', 'border-red-500/30');
+        }
+      });
+
+      document.querySelectorAll('.nav-btn-mob').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-gray-400');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-gray-400');
+        }
+      });
+
+      if (tabId === 'technique') startTechLoop();
+      if (tabId === 'online') renderOnlineView();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    // ==================== WORKOUT & CALORIES/FAT BURN ====================
+    function renderWorkout() {
+      const dayContainer = document.getElementById('day-selector');
+      dayContainer.innerHTML = PROGRAM_DAYS.map((d, i) => `
+        <button onclick="selectDay(${i})" class="p-3 rounded-xl text-right border transition ${
+          state.currentDay === i
+            ? 'bg-red-600/20 border-red-500 text-white'
+            : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'
+        }">
+          <div class="text-xs font-extrabold">${d.title}</div>
+          <div class="text-[10px] opacity-75 mt-0.5 truncate">${d.subtitle}</div>
+        </button>
+      `).join('');
+
+      const exContainer = document.getElementById('workout-exercises');
+      const day = PROGRAM_DAYS[state.currentDay];
+
+      exContainer.innerHTML = day.exercises.map((ex, exIdx) => {
+        let baseWeight = ex.fixedWeight || 0;
+        if (ex.liftKey === 'squat') baseWeight = roundTo2_5(state.squat1RM * ex.pct);
+        if (ex.liftKey === 'bench') baseWeight = roundTo2_5(state.bench1RM * ex.pct);
+        if (ex.liftKey === 'deadlift') baseWeight = roundTo2_5(state.deadlift1RM * ex.pct);
+
+        let setsHTML = '';
+        for (let s = 0; s < ex.sets; s++) {
+          const key = `${state.currentDay}-${exIdx}-${s}`;
+          const saved = state.loggedSets[key] || { weight: baseWeight, reps: ex.reps, done: false };
+          setsHTML += `
+            <div class="grid grid-cols-12 items-center gap-2 p-2.5 rounded-xl border transition ${
+              saved.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-black/30 border-white/5'
+            }">
+              <div class="col-span-2 text-xs font-bold text-gray-400 text-center">مجموعة ${s + 1}</div>
+              <div class="col-span-4 flex items-center gap-1">
+                <input type="number" step="2.5" value="${saved.weight}" onchange="updateSetVal('${key}', 'weight', this.value, ${ex.reps}, ${baseWeight})"
+                  class="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-center text-sm font-bold text-white focus:outline-none focus:border-red-500">
+                <span class="text-[10px] text-gray-400">كغ</span>
+              </div>
+              <div class="col-span-3 flex items-center gap-1">
+                <input type="number" value="${saved.reps}" onchange="updateSetVal('${key}', 'reps', this.value, ${ex.reps}, ${baseWeight})"
+                  class="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-center text-sm font-bold text-white focus:outline-none focus:border-red-500">
+                <span class="text-[10px] text-gray-400">عدة</span>
+              </div>
+              <div class="col-span-3 flex justify-end">
+                <button onclick="toggleSetDone('${key}', ${baseWeight}, ${ex.reps}, ${ex.rest})"
+                  class="w-full py-1.5 rounded-lg text-xs font-bold transition ${
+                    saved.done ? 'bg-emerald-600 text-white' : 'bg-white/10 hover:bg-red-600 text-gray-200'
+                  }">
+                  ${saved.done ? '✓ تم' : 'إنهاء'}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm md:text-base font-extrabold text-white">${ex.name}</h3>
+                <p class="text-[11px] text-gray-400 mt-0.5">
+                  ${ex.sets} مجموعات × ${ex.reps} عدات • الشدة: <span class="text-red-400 font-bold">RPE ${ex.rpe}</span> • راحة: ${Math.floor(ex.rest/60)}:${String(ex.rest%60).padStart(2,'0')}
+                </p>
+              </div>
+              ${ex.liftKey ? `<button onclick="switchTab('technique'); selectLiftTech('${ex.liftKey}')" class="text-[11px] bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1 rounded-lg text-gray-300">🎥 راجع التكنيك</button>` : ''}
+            </div>
+            <div class="space-y-2">${setsHTML}</div>
+          </div>
+        `;
+      }).join('');
+
+      updateSessionMetrics();
+    }
+
+    function selectDay(idx) {
+      state.currentDay = idx;
+      saveState();
+      renderWorkout();
+    }
+
+    function updateSetVal(key, field, val, defReps, defWeight) {
+      if (!state.loggedSets[key]) state.loggedSets[key] = { weight: defWeight, reps: defReps, done: false };
+      state.loggedSets[key][field] = parseFloat(val) || 0;
+      saveState();
+      updateSessionMetrics();
+    }
+
+    function toggleSetDone(key, defWeight, defReps, restSec) {
+      if (!state.loggedSets[key]) state.loggedSets[key] = { weight: defWeight, reps: defReps, done: false };
+      state.loggedSets[key].done = !state.loggedSets[key].done;
+      saveState();
+      renderWorkout();
+
+      if (state.loggedSets[key].done) {
+        setTimer(restSec);
+        startTimer();
+        showToast(`تم تسجيل المجموعة! مؤقت الراحة يعمل (${Math.floor(restSec/60)}:${String(restSec%60).padStart(2,'0')})`);
+      }
+    }
+
+    function updateSessionMetrics() {
+      let tonnage = 0;
+      let doneSetsCount = 0;
+      Object.values(state.loggedSets).forEach(s => {
+        if (s.done) {
+          doneSetsCount++;
+          const effectiveW = s.weight > 0 ? s.weight : state.bodyWeight * 0.4;
+          tonnage += effectiveW * s.reps;
+        }
+      });
+
+      // Calorie & Fat Burn formula for Powerlifting (MET ~6.0 + mechanical work & EPOC)
+      // Approx 3.5 mins per set (lift + rest/setup) * (6.0 * 3.5 * BW / 200) + tonnage factor
+      const activeMins = doneSetsCount * 3.2;
+      const metabolicKcal = activeMins * (5.8 * 3.5 * state.bodyWeight / 200);
+      const mechanicalKcal = tonnage * 0.012;
+      const totalKcal = Math.round(metabolicKcal + mechanicalKcal);
+      // In resistance training + EPOC, ~35-45% of net expenditure oxidizes fat (1g fat = 9 kcal)
+      const fatGrams = ((totalKcal * 0.40) / 9).toFixed(1);
+
+      document.getElementById('session-tonnage').textContent = Math.round(tonnage).toLocaleString();
+      document.getElementById('session-kcal').textContent = totalKcal;
+      document.getElementById('header-kcal').textContent = totalKcal;
+      document.getElementById('session-fat').textContent = fatGrams;
+      document.getElementById('fat-bw-ref').textContent = state.bodyWeight;
+    }
+
+    function resetSession() {
+      state.loggedSets = {};
+      saveState();
+      renderWorkout();
+      showToast('تم إنهاء الحصة وتصفير العدادات بنجاح');
+    }
+
+    // ==================== REST TIMER + AUDIO BEEP ====================
+    let timerRemaining = 180;
+    let timerInterval = null;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderTimer() {
+      document.getElementById('timer-display').textContent = formatTime(timerRemaining);
+      const badge = document.getElementById('timer-status-badge');
+      const btn = document.getElementById('timer-toggle-btn');
+      if (timerInterval) {
+        badge.classList.remove('hidden');
+        btn.textContent = 'إيقاف';
+        btn.classList.replace('bg-red-600', 'bg-amber-600');
+      } else {
+        badge.classList.add('hidden');
+        btn.textContent = 'ابدأ';
+        btn.classList.replace('bg-amber-600', 'bg-red-600');
+      }
+    }
+
+    function setTimer(sec) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRemaining = sec;
+      renderTimer();
+    }
+
+    function adjustTimer(delta) {
+      timerRemaining = Math.max(0, timerRemaining + delta);
+      renderTimer();
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      if (timerRemaining <= 0) timerRemaining = 180;
+      timerInterval = setInterval(() => {
+        timerRemaining--;
+        if (timerRemaining <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerRemaining = 0;
+          playBeep();
+          showToast('⏰ انتهى وقت الراحة! استعد للمجموعة التالية');
+        }
+        renderTimer();
+      }, 1000);
+      renderTimer();
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        renderTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.25, 0.5].forEach(delay => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + 0.2);
+        });
+      } catch (e) {}
+    }
+
+    // ==================== TECHNIQUE LAB (BIOMECHANICAL SHORT LOOPS) ====================
+    const TECH_DATA = {
+      squat: {
+        title: "السكوات الخلفي (Back Squat)",
+        cues: [
+          "خذ نفساً عميقاً في البطن واضغط عضلات الجذع (Bracing) قبل النزول.",
+          "القدم بعرض الكتفين أو أوسع قليلاً مع فتح أطراف الأصابع 15-30 درجة.",
+          "انزل بالورك والركبتين معاً مع إبقاء الوزن موزعاً على منتصف القدم (مثلث القدم).",
+          "تأكد من كسر التوازي (مفصل الورك تحت مستوى أعلى الركبة) ثم ادفع الأرض بقوة."
+        ],
+        mistakes: [
+          "دخول الركبتين للداخل (Knee Valgus) أثناء الصعود.",
+          "رفع الكعبين عن الأرض بسبب قلة مرونة الكاحل أو ميل البار للأمام.",
+          "انحناء أسفل الظهر في قاع الحركة (Butt Wink مفرط) وفقدان الشد."
+        ]
+      },
+      bench: {
+        title: "البنش بريس (Bench Press)",
+        cues: [
+          "ثبّت القدمين بقوة على الأرض واضغط لوحي الكتف للخلف والأسفل (Retract & Depress).",
+          "حافظ على قوس طبيعي ومستقر في الظهر مع ملامسة المؤخرة للمقعد دائماً.",
+          "أنزل البار بمسار مائل قليلاً (J-Curve) ليلمس أسفل الصدر، مع إبقاء المرفقين بزاوية 45-60 درجة.",
+          "توقف لحظياً (Pause) على الصدر دون ارتداد، ثم ادفع للأعلى والخلف باتجاه الكتفين."
+        ],
+        mistakes: [
+          "فتح المرفقين بزاوية 90 درجة مما يعرض مفصل الكتف للإصابة.",
+          "إسقاط البار بسرعة وعمله ارتداد (Bounce) على القفص الصدري.",
+          "رفع المؤخرة عن المقعد أو تحريك القدمين أثناء الدفع."
+        ]
+      },
+      deadlift: {
+        title: "الديدليفت (Deadlift)",
+        cues: [
+          "قف بحيث يكون البار فوق منتصف قدمك تماماً (حوالي 2.5 سم عن الساق).",
+          "أمسك البار ثم قرب ساقيك حتى تلامس البار، ارفع صدرك وشغّل عضلات اللاتس (إغلاق الإبطين).",
+          "اسحب الارتخاء من البار (Pull the Slack) قبل أن تفصل الوزن عن الأرض.",
+          "ادفع الأرض بقدميك مع بقاء البار ملاصقاً للجسم حتى إغلاق الوركين بالكامل."
+        ],
+        mistakes: [
+          "بدء السحب بظهر مقوّس بسبب التسرع دون شد الجذع.",
+          "ابتعاد البار عن الساقين مما يضاعف الحمل على أسفل الظهر.",
+          "المبالغة في إرجاع الظهر للخلف (Hyperextension) عند القفل العلوي."
+        ]
+      }
+    };
+
+    let currentTechLift = 'squat';
+    let techPlaying = true;
+    let techSpeed = 1.0;
+    let showBarPath = true;
+    let techTime = 0;
+    let techRAF = null;
+    let barTrail = [];
+
+    function selectLiftTech(lift) {
+      currentTechLift = lift;
+      barTrail = [];
+      techTime = 0;
+      document.querySelectorAll('.tech-lift-btn').forEach(b => {
+        b.classList.remove('bg-red-600', 'text-white');
+        b.classList.add('text-gray-400');
+      });
+      const activeBtn = document.getElementById(`tech-btn-${lift}`);
+      activeBtn.classList.add('bg-red-600', 'text-white');
+      activeBtn.classList.remove('text-gray-400');
+
+      const data = TECH_DATA[lift];
+      document.getElementById('tech-lift-title').textContent = data.title;
+      document.getElementById('tech-cues-list').innerHTML = data.cues.map(c => `<li class="flex gap-2"><span class="text-emerald-400 font-bold">•</span><span>${c}</span></li>`).join('');
+      document.getElementById('tech-mistakes-list').innerHTML = data.mistakes.map(m => `<li class="flex gap-2"><span class="text-red-400 font-bold">•</span><span>${m}</span></li>`).join('');
+    }
+
+    function toggleTechPlay() {
+      techPlaying = !techPlaying;
+      document.getElementById('tech-play-btn').innerHTML = techPlaying ? '<span>⏸ إيقاف مؤقت</span>' : '<span>▶ تشغيل</span>';
+    }
+
+    function toggleTechSpeed() {
+      techSpeed = techSpeed === 1.0 ? 0.5 : 1.0;
+      document.getElementById('tech-speed-btn').textContent = `السرعة: ${techSpeed.toFixed(1)}x`;
+    }
+
+    function toggleBarPath() {
+      showBarPath = !showBarPath;
+      barTrail = [];
+      const btn = document.getElementById('tech-path-btn');
+      btn.textContent = showBarPath ? 'مسار البار: مفعّل' : 'مسار البار: مخفي';
+      btn.className = showBarPath
+        ? 'px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition'
+        : 'px-3 py-1.5 rounded-lg bg-white/5 text-gray-400 border border-white/10 text-xs font-bold transition';
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function smoothstep(t) { return t * t * (3 - 2 * t); }
+
+    function drawJoint(ctx, x, y, r = 6, color = '#f3f4f6') {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#0b0d11';
+      ctx.stroke();
+    }
+
+    function drawSegment(ctx, x1, y1, x2, y2, width = 9, color = '#94a3b8') {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    }
+
+    function drawBarbellPlate(ctx, x, y, radius = 34) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.25)';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#ef4444';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x, y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#e5e7eb';
+      ctx.fill();
+    }
+
+    function startTechLoop() {
+      if (techRAF) cancelAnimationFrame(techRAF);
+      const canvas = document.getElementById('tech-canvas');
+      const ctx = canvas.getContext('2d');
+
+      function loop() {
+        if (state.activeTab !== 'technique') {
+          techRAF = null;
+          return;
+        }
+        if (techPlaying) {
+          techTime += 0.008 * techSpeed;
+          if (techTime >= 1) {
+            techTime = 0;
+            barTrail = [];
+          }
+        }
+
+        // Clear background + grid
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < canvas.width; x += 40) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+        }
+        for (let y = 0; y < canvas.height; y += 40) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+
+        // Floor
+        const floorY = 315;
+        ctx.beginPath();
+        ctx.moveTo(40, floorY);
+        ctx.lineTo(600, floorY);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#334155';
+        ctx.stroke();
+
+        // Phase calculation
+        const badge = document.getElementById('tech-phase-badge');
+        let barX = 320, barY = 150;
+
+        if (currentTechLift === 'squat') {
+          // Cycle: 0-0.15 setup, 0.15-0.50 descent, 0.50-0.60 bottom pause, 0.60-0.90 drive up, 0.90-1.0 lockout
+          let p = 0;
+          if (techTime < 0.15) { p = 0; badge.textContent = '1. تثبيت البار وأخذ النفس (Brace)'; }
+          else if (techTime < 0.50) { p = smoothstep((techTime - 0.15) / 0.35); badge.textContent = '2. النزول المتحكم فيه وكسر التوازي'; }
+          else if (techTime < 0.60) { p = 1; badge.textContent = '3. القاع (الورك أسفل الركبة)'; }
+          else if (techTime < 0.90) { p = 1 - smoothstep((techTime - 0.60) / 0.30); badge.textContent = '4. الدفع الانفجاري للأعلى'; }
+          else { p = 0; badge.textContent = '5. الثبات الكامل'; }
+
+          const ankle = { x: 320, y: floorY - 8 };
+          const knee = { x: lerp(328, 365, p), y: lerp(242, 248, p) };
+          const hip = { x: lerp(310, 255, p), y: lerp(180, 255, p) };
+          const shoulder = { x: lerp(318, 315, p), y: lerp(112, 185, p) };
+          const head = { x: shoulder.x + 12, y: shoulder.y - 24 };
+          barX = shoulder.x - 4;
+          barY = shoulder.y - 4;
+
+          // Vertical mid-foot guide
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.moveTo(320, 70); ctx.lineTo(320, floorY);
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Draw Foot
+          drawSegment(ctx, ankle.x - 10, floorY - 4, ankle.x + 28, floorY - 4, 8, '#64748b');
+          // Body
+          drawSegment(ctx, ankle.x, ankle.y, knee.x, knee.y, 11, '#94a3b8');
+          drawSegment(ctx, knee.x, knee.y, hip.x, hip.y, 13, '#cbd5e1');
+          drawSegment(ctx, hip.x, hip.y, shoulder.x, shoulder.y, 14, '#e2e8f0');
+          drawSegment(ctx, shoulder.x, shoulder.y, head.x, head.y, 8, '#cbd5e1');
+          drawJoint(ctx, head.x, head.y, 14, '#e2e8f0');
+          // Arm holding bar
+          drawSegment(ctx, shoulder.x, shoulder.y, shoulder.x - 18, shoulder.y + 22, 7, '#94a3b8');
+          drawSegment(ctx, shoulder.x - 18, shoulder.y + 22, barX, barY, 7, '#94a3b8');
+
+          drawJoint(ctx, ankle.x, ankle.y, 5);
+          drawJoint(ctx, knee.x, knee.y, 6);
+          drawJoint(ctx, hip.x, hip.y, 6, '#f59e0b');
+          drawJoint(ctx, shoulder.x, shoulder.y, 6);
+        } 
+        else if (currentTechLift === 'bench') {
+          let p = 0;
+          if (techTime < 0.15) { p = 0; badge.textContent = '1. تثبيت لوحي الكتف والقوس'; }
+          else if (techTime < 0.48) { p = smoothstep((techTime - 0.15) / 0.33); badge.textContent = '2. النزول بمسار مائل لأسفل الصدر'; }
+          else if (techTime < 0.62) { p = 1; badge.textContent = '3. توقف لحظي على الصدر (Pause)'; }
+          else if (techTime < 0.90) { p = 1 - smoothstep((techTime - 0.62) / 0.28); badge.textContent = '4. دفع للأعلى والخلف (J-Curve)'; }
+          else { p = 0; badge.textContent = '5. إقفال المرفقين'; }
+
+          // Draw Bench
+          const benchY = 235;
+          drawSegment(ctx, 180, benchY, 410, benchY, 12, '#334155');
+          drawSegment(ctx, 210, benchY, 210, floorY, 10, '#1e293b');
+          drawSegment(ctx, 380, benchY, 380, floorY, 10, '#1e293b');
+
+          // Lifter lying (Head left, Feet right)
+          const head = { x: 200, y: benchY - 18 };
+          const shoulder = { x: 235, y: benchY - 10 };
+          const chest = { x: 270, y: benchY - 22 };
+          const hip = { x: 350, y: benchY - 8 };
+          const knee = { x: 425, y: benchY + 12 };
+          const foot = { x: 415, y: floorY - 4 };
+
+          // Bar J-Curve
+          barX = lerp(238, 275, p);
+          barY = lerp(128, benchY - 30, p);
+          const elbow = { x: lerp(238, 260, p), y: lerp(178, benchY + 10, p) };
+
+          // Legs planted
+          drawSegment(ctx, hip.x, hip.y, knee.x, knee.y, 12, '#cbd5e1');
+          drawSegment(ctx, knee.x, knee.y, foot.x, foot.y, 11, '#94a3b8');
+          drawSegment(ctx, foot.x - 5, floorY - 4, foot.x + 25, floorY - 4, 8, '#64748b');
+          // Torso Arch
+          ctx.beginPath();
+          ctx.moveTo(shoulder.x, shoulder.y);
+          ctx.quadraticCurveTo(chest.x, chest.y - 6, hip.x, hip.y);
+          ctx.lineWidth = 15; ctx.lineCap = 'round'; ctx.strokeStyle = '#e2e8f0'; ctx.stroke();
+          drawJoint(ctx, head.x, head.y, 14, '#e2e8f0');
+          // Arm pressing
+          drawSegment(ctx, shoulder.x, shoulder.y, elbow.x, elbow.y, 8, '#94a3b8');
+          drawSegment(ctx, elbow.x, elbow.y, barX, barY, 8, '#cbd5e1');
+          drawJoint(ctx, shoulder.x, shoulder.y, 6);
+          drawJoint(ctx, elbow.x, elbow.y, 5, '#f59e0b');
+        }
+        else if (currentTechLift === 'deadlift') {
+          let p = 0;
+          if (techTime < 0.18) { p = 0; badge.textContent = '1. البار فوق منتصف القدم + سحب الارتخاء'; }
+          else if (techTime < 0.52) { p = smoothstep((techTime - 0.18) / 0.34); badge.textContent = '2. دفع الأرض بالقدمين مع بقاء البار ملاصقاً'; }
+          else if (techTime < 0.65) { p = 1; badge.textContent = '3. إقفال الوركين بالكامل (Lockout)'; }
+          else if (techTime < 0.92) { p = 1 - smoothstep((techTime - 0.65) / 0.27); badge.textContent = '4. إنزال متحكم فيه (Hinge)'; }
+          else { p = 0; badge.textContent = '5. الاستعداد للعدة التالية'; }
+
+          const ankle = { x: 320, y: floorY - 8 };
+          const knee = { x: lerp(342, 324, p), y: lerp(246, 240, p) };
+          const hip = { x: lerp(252, 315, p), y: lerp(218, 178, p) };
+          const shoulder = { x: lerp(322, 318, p), y: lerp(165, 110, p) };
+          const head = { x: shoulder.x + 18 - 6 * p, y: shoulder.y - 20 - 4 * p };
+
+          barX = 324;
+          barY = lerp(floorY - 34, 185, p);
+
+          // Vertical guide
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.moveTo(324, 90); ctx.lineTo(324, floorY);
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.setLineDash([]);
+
+          drawSegment(ctx, ankle.x - 10, floorY - 4, ankle.x + 28, floorY - 4, 8, '#64748b');
+          drawSegment(ctx, ankle.x, ankle.y, knee.x, knee.y, 11, '#94a3b8');
+          drawSegment(ctx, knee.x, knee.y, hip.x, hip.y, 13, '#cbd5e1');
+          drawSegment(ctx, hip.x, hip.y, shoulder.x, shoulder.y, 14, '#e2e8f0');
+          drawSegment(ctx, shoulder.x, shoulder.y, head.x, head.y, 8, '#cbd5e1');
+          drawJoint(ctx, head.x, head.y, 14, '#e2e8f0');
+          // Straight arms pulling bar
+          drawSegment(ctx, shoulder.x, shoulder.y, barX, barY, 8, '#94a3b8');
+          drawJoint(ctx, ankle.x, ankle.y, 5);
+          drawJoint(ctx, knee.x, knee.y, 6);
+          drawJoint(ctx, hip.x, hip.y, 6, '#f59e0b');
+          drawJoint(ctx, shoulder.x, shoulder.y, 6);
+        }
+
+        // Record & Draw Bar Path Trail
+        if (showBarPath) {
+          if (techPlaying) barTrail.push({ x: barX, y: barY });
+          if (barTrail.length > 1) {
+            ctx.beginPath();
+            ctx.moveTo(barTrail[0].x, barTrail[0].y);
+            for (let i = 1; i < barTrail.length; i++) ctx.lineTo(barTrail[i].x, barTrail[i].y);
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+        }
+
+        // Draw Barbell Plate on top
+        drawBarbellPlate(ctx, barX, barY, 34);
+
+        techRAF = requestAnimationFrame(loop);
+      }
+      techRAF = requestAnimationFrame(loop);
+    }
+
+    // ==================== STATS, WEIGHTS & PLATE CALCULATOR ====================
+    function renderStatsInputs() {
+      document.getElementById('input-bw').value = state.bodyWeight;
+      document.getElementById('input-gender').value = state.gender;
+      document.getElementById('input-squat').value = state.squat1RM;
+      document.getElementById('input-bench').value = state.bench1RM;
+      document.getElementById('input-deadlift').value = state.deadlift1RM;
+      updateCalculatedStatsUI();
+      calculatePlates();
+    }
+
+    function updateUserStats() {
+      state.bodyWeight = parseFloat(document.getElementById('input-bw').value) || 80;
+      state.gender = document.getElementById('input-gender').value;
+      state.squat1RM = parseFloat(document.getElementById('input-squat').value) || 100;
+      state.bench1RM = parseFloat(document.getElementById('input-bench').value) || 80;
+      state.deadlift1RM = parseFloat(document.getElementById('input-deadlift').value) || 120;
+      saveState();
+      updateCalculatedStatsUI();
+      renderWorkout();
+      if (state.onlineMode) renderOnlineView();
+      showToast('تم حفظ الأوزان وتحديث برنامجك التدريبي');
+    }
+
+    function updateCalculatedStatsUI() {
+      const total = state.squat1RM + state.bench1RM + state.deadlift1RM;
+      const dots = calculateDOTS(state.bodyWeight, total, state.gender);
+      const ratio = (total / state.bodyWeight).toFixed(2);
+
+      document.getElementById('header-bw').textContent = `${state.bodyWeight} كغ`;
+      document.getElementById('stat-total').textContent = `${total} كغ`;
+      document.getElementById('stat-dots').textContent = dots;
+      document.getElementById('stat-ratio').textContent = `${ratio}x`;
+
+      const pcts = [95, 90, 85, 80, 75, 70];
+      document.getElementById('percentages-table').innerHTML = pcts.map(p => `
+        <tr>
+          <td class="py-2 text-red-400">${p}%</td>
+          <td class="py-2">${roundTo2_5(state.squat1RM * p / 100)} كغ</td>
+          <td class="py-2">${roundTo2_5(state.bench1RM * p / 100)} كغ</td>
+          <td class="py-2">${roundTo2_5(state.deadlift1RM * p / 100)} كغ</td>
+        </tr>
+      `).join('');
+    }
+
+    function calculatePlates() {
+      const target = parseFloat(document.getElementById('plate-target').value) || 20;
+      const container = document.getElementById('plates-visual');
+      if (target <= 20) {
+        container.innerHTML = '<span class="text-xs text-gray-400">البار فارغ (20 كغ)</span>';
+        return;
+      }
+      let perSide = (target - 20) / 2;
+      const available = [
+        { w: 25, color: 'bg-red-600 text-white border-red-400' },
+        { w: 20, color: 'bg-blue-600 text-white border-blue-400' },
+        { w: 15, color: 'bg-yellow-500 text-black border-yellow-300' },
+        { w: 10, color: 'bg-emerald-600 text-white border-emerald-400' },
+        { w: 5, color: 'bg-gray-200 text-black border-white' },
+        { w: 2.5, color: 'bg-zinc-700 text-white border-zinc-500' },
+        { w: 1.25, color: 'bg-zinc-800 text-gray-300 border-zinc-600' }
+      ];
+      const plates = [];
+      available.forEach(p => {
+        while (perSide >= p.w - 0.001) {
+          plates.push(p);
+          perSide -= p.w;
+        }
+      });
+      container.innerHTML = plates.map(p => `
+        <span class="px-2.5 py-1.5 rounded-lg text-xs font-black border ${p.color} shadow">${p.w} كغ</span>
+      `).join('');
+    }
+
+    // ==================== ONLINE MODE & COMPARISON ====================
+    const COMMUNITY_LIFTERS = [
+      { name: "أحمد المنصور", bw: 83, squat: 195, bench: 135, deadlift: 235, gender: "male" },
+      { name: "كريم بن علي", bw: 74, squat: 170, bench: 117.5, deadlift: 210, gender: "male" },
+      { name: "يوسف الحربي", bw: 93, squat: 215, bench: 145, deadlift: 250, gender: "male" },
+      { name: "سامي العتيبي", bw: 82, squat: 150, bench: 105, deadlift: 185, gender: "male" },
+      { name: "عمر الدوسري", bw: 66, squat: 140, bench: 95, deadlift: 175, gender: "male" },
+      { name: "طارق زيدان", bw: 105, squat: 225, bench: 160, deadlift: 260, gender: "male" },
+      { name: "سارة محمود", bw: 63, squat: 115, bench: 70, deadlift: 140, gender: "female" }
+    ];
+
+    function toggleOnlineMode() {
+      state.onlineMode = !state.onlineMode;
+      saveState();
+      updateOnlineHeaderUI();
+      renderOnlineView();
+      showToast(state.onlineMode ? '🌐 تم تفعيل وضع الأونلاين ومزامنة أرقامك' : 'تم التحويل إلى الوضع المحلي (أوفلاين)');
+    }
+
+    function updateOnlineHeaderUI() {
+      const btn = document.getElementById('header-online-btn');
+      const dot = document.getElementById('header-online-dot');
+      const txt = document.getElementById('header-online-text');
+
+      if (state.onlineMode) {
+        btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 online-dot';
+        txt.textContent = 'أونلاين';
+      } else {
+        btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer bg-white/5 border-white/10 text-gray-400';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-gray-500';
+        txt.textContent = 'أوفلاين';
+      }
+    }
+
+    function renderOnlineView() {
+      const mainBtn = document.getElementById('online-main-toggle');
+      const iconBox = document.getElementById('online-icon-box');
+      const locked = document.getElementById('online-locked-view');
+      const active = document.getElementById('online-active-view');
+
+      if (!state.onlineMode) {
+        mainBtn.textContent = 'تفعيل الأونلاين الآن';
+        mainBtn.className = 'px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-lg w-full sm:w-auto cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white';
+        iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-white/5 text-gray-400';
+        locked.classList.remove('hidden');
+        active.classList.add('hidden');
+        return;
+      }
+
+      mainBtn.textContent = 'إيقاف الأونلاين';
+      mainBtn.className = 'px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-lg w-full sm:w-auto cursor-pointer bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30';
+      iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-emerald-500/20 text-emerald-400';
+      locked.classList.add('hidden');
+      active.classList.remove('hidden');
+
+      const userTotal = state.squat1RM + state.bench1RM + state.deadlift1RM;
+      const userObj = {
+        name: "أنت (ملفك)",
+        bw: state.bodyWeight,
+        squat: state.squat1RM,
+        bench: state.bench1RM,
+        deadlift: state.deadlift1RM,
+        gender: state.gender,
+        isUser: true
+      };
+
+      const all = [...COMMUNITY_LIFTERS, userObj].map(l => {
+        const total = l.squat + l.bench + l.deadlift;
+        const dots = calculateDOTS(l.bw, total, l.gender);
+        return { ...l, total, dots };
+      }).sort((a, b) => b.dots - a.dots);
+
+      const userRank = all.findIndex(x => x.isUser) + 1;
+      const avgDots = Math.round(COMMUNITY_LIFTERS.reduce((acc, l) => acc + calculateDOTS(l.bw, l.squat + l.bench + l.deadlift, l.gender), 0) / COMMUNITY_LIFTERS.length);
+      const userDots = calculateDOTS(state.bodyWeight, userTotal, state.gender);
+      const diffPct = Math.round(((userDots - avgDots) / avgDots) * 100);
+
+      document.getElementById('user-rank').textContent = userRank;
+      const vsAvgEl = document.getElementById('dots-vs-avg');
+      vsAvgEl.textContent = `${diffPct >= 0 ? '+' : ''}${diffPct}% (${userDots} مقابل ${avgDots})`;
+      vsAvgEl.className = `text-xl font-black mt-1 ${diffPct >= 0 ? 'text-emerald-400' : 'text-amber-400'}`;
+
+      // Compare each lift to community average
+      const avgS = Math.round(COMMUNITY_LIFTERS.reduce((a, b) => a + b.squat, 0) / COMMUNITY_LIFTERS.length);
+      const avgB = Math.round(COMMUNITY_LIFTERS.reduce((a, b) => a + b.bench, 0) / COMMUNITY_LIFTERS.length);
+      const avgD = Math.round(COMMUNITY_LIFTERS.reduce((a, b) => a + b.deadlift, 0) / COMMUNITY_LIFTERS.length);
+
+      const liftsComp = [
+        { label: "السكوات (Squat)", user: state.squat1RM, avg: avgS, ratio: state.squat1RM / avgS },
+        { label: "البنش بريس (Bench)", user: state.bench1RM, avg: avgB, ratio: state.bench1RM / avgB },
+        { label: "الديدليفت (Deadlift)", user: state.deadlift1RM, avg: avgD, ratio: state.deadlift1RM / avgD }
+      ];
+      const bestLift = [...liftsComp].sort((a, b) => b.ratio - a.ratio)[0];
+      document.getElementById('best-lift-comp').textContent = bestLift.label;
+
+      document.getElementById('comparison-bars').innerHTML = liftsComp.map(c => {
+        const maxVal = Math.max(c.user, c.avg) * 1.15;
+        const userPct = Math.min(100, Math.round((c.user / maxVal) * 100));
+        const avgPct = Math.min(100, Math.round((c.avg / maxVal) * 100));
+        return `
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-white">${c.label}</span>
+              <span class="text-gray-400">أنت: <strong class="text-red-400">${c.user} كغ</strong> | المتوسط: ${c.avg} كغ</span>
+            </div>
+            <div class="space-y-1">
+              <div class="h-2.5 bg-white/5 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-l from-red-500 to-orange-500 rounded-full" style="width:${userPct}%"></div>
+              </div>
+              <div class="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                <div class="h-full bg-gray-500/70 rounded-full" style="width:${avgPct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('leaderboard-body').innerHTML = all.map((l, idx) => `
+        <tr class="${l.isUser ? 'bg-red-500/15 font-black text-white' : 'text-gray-300'}">
+          <td class="py-3 pr-2">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}</td>
+          <td class="py-3">${l.name}</td>
+          <td class="py-3">${l.bw} كغ</td>
+          <td class="py-3">${l.squat}</td>
+          <td class="py-3">${l.bench}</td>
+          <td class="py-3">${l.deadlift}</td>
+          <td class="py-3 font-bold">${l.total} كغ</td>
+          <td class="py-3 pl-2 text-red-400 font-black">${l.dots}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateOnlineHeaderUI();
+      renderStatsInputs();
+      renderWorkout();
+      selectLiftTech('squat');
+      switchTab(state.activeTab || 'workout');
+    });
+  </script>
+</body>
+</html>
